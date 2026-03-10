@@ -137,7 +137,6 @@ func AcceptLoop(ln *pt.SocksListener, utlsClientHelloID *utls.ClientHelloID, shu
 		}
 		log.Printf("SOCKS accepted: %v", local.Req)
 
-		wg.Add(1)
 		go func() {
 			defer func() {
 				_ = local.Close()
@@ -310,10 +309,11 @@ func AcceptLoop(ln *pt.SocksListener, utlsClientHelloID *utls.ClientHelloID, shu
 			handler := make(chan struct{})
 			go func() {
 				defer close(handler)
-
+				wg.Add(1)
 				err := handle(local.Conn.(*net.TCPConn), sess, conn.GetConv())
 				if err != nil {
 					log.Printf("handle: %v", err)
+					wg.Done()
 				}
 			}()
 
